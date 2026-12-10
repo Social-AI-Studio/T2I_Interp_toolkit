@@ -1,0 +1,48 @@
+# @package _global_
+# Map a 16-pair person direction SD 1.5 → LCM through the stitch workflow.
+# Ridge match for the sweep notebook: capture step 0, SD 1.5 1-step / LCM 4-step
+# collection, LCM 4-step generation, inject every step, per-prompt seed 42.
+#   t2i-stitch --config-name=stitch/person_case mode=train mapper_type=ridge
+#   t2i-stitch --config-name=stitch/person_case mode=steer_transfer mapper_path=... steer_vec_path=...
+
+defaults:
+  - run
+  - _self_
+
+mode: steer_contrast
+steer_prompts_file: null
+mapper_path: null
+steer_vec_path: null
+mapper_type: ridge
+ridge_strength: 0.01
+skip_map_infer: true
+collect_to_memory: true
+dataset_name: nirmalendu01/laion-coco-aesthetic-text-only
+prompt_col_a: text
+prompt_col_b: text
+max_samples: 2000
+max_val_samples: 32
+model_key: runwayml/stable-diffusion-v1-5
+model_key_b: runwayml/stable-diffusion-v1-5
+lora_b:
+  repo: latent-consistency/lcm-lora-sdv1-5
+  scheduler: LCMScheduler
+layer_a: unet.down_blocks.2.attentions.1.transformer_blocks.0.ff
+layer_b: unet.down_blocks.2.attentions.1.transformer_blocks.0.ff
+capture_step_index: 0
+num_inference_steps_a: 1
+num_inference_steps_b: 4
+num_inference_steps: 4
+guidance_scale: 7.5
+guidance_scale_b: 1.0
+steer_alpha: 1.0
+steer_baseline: true
+inject_steps: [0, 1, 2, 3]
+seed: 42
+normalize_direction: false
+output_dir: ./output_images/case_study/stitch
+metrics: null
+wandb:
+  project: null
+report:
+  pdf: true

@@ -84,6 +84,7 @@ t2i-stitch       = "t2i_interp.scripts.run_stitch:main"
 t2i-sae          = "t2i_interp.scripts.run_sae:main"
 t2i-localise     = "t2i_interp.scripts.run_localisation:main"
 t2i-migrate-sae  = "t2i_interp.scripts.migrate_sae_ckpt:main"
+t2i-agent        = "t2i_interp.agent.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/Social-AI-Studio/T2I_Interp_toolkit"
@@ -179,6 +180,7 @@ ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = [".git", "system_testing"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]

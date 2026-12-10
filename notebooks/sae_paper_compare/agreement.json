@@ -1,0 +1,90 @@
+[
+  {
+    "sae": "unbox",
+    "paper_exp": "add_feature",
+    "dreamreader": "run_with_hooks + paper fn",
+    "l_inf": 0.0,
+    "mae": 0.0,
+    "match": true
+  },
+  {
+    "sae": "unbox",
+    "paper_exp": "add_feature",
+    "dreamreader": "SAEManager add_indx use_delta",
+    "l_inf": 26.0,
+    "mae": 0.5300725102424622,
+    "match": false
+  },
+  {
+    "sae": "unbox",
+    "paper_exp": "add_feature",
+    "dreamreader": "SAEManager scale_indx use_delta",
+    "l_inf": 223.0,
+    "mae": 32.91868591308594,
+    "match": false
+  },
+  {
+    "sae": "unbox",
+    "paper_exp": "replace_with_feature_turbo",
+    "dreamreader": "run_with_hooks + paper fn",
+    "l_inf": 0.0,
+    "mae": 0.0,
+    "match": true
+  },
+  {
+    "sae": "unbox",
+    "paper_exp": "replace_with_feature_turbo",
+    "dreamreader": "SAEManager add_indx use_delta",
+    "l_inf": 211.0,
+    "mae": 38.300960540771484,
+    "match": false
+  },
+  {
+    "sae": "goodfire",
+    "paper_exp": "decoder-column add (unbox arithmetic)",
+    "dreamreader": "run_with_hooks + same add",
+    "l_inf": 0.0,
+    "mae": 0.0,
+    "match": true
+  },
+  {
+    "sae": "goodfire",
+    "paper_exp": "decoder-column add (unbox arithmetic)",
+    "dreamreader": "SAEManager add_indx use_delta",
+    "l_inf": 30.0,
+    "mae": 0.5807304382324219,
+    "match": false
+  },
+  {
+    "sae": "goodfire",
+    "paper_exp": "decoder-column add (unbox arithmetic)",
+    "dreamreader": "SAEManager scale_indx use_delta",
+    "l_inf": 128.0,
+    "mae": 4.792558193206787,
+    "match": false
+  },
+  {
+    "sae": "jrsh",
+    "paper_exp": "decoder-row add (no official hook)",
+    "dreamreader": "run_with_hooks repeatability",
+    "l_inf": 0.0,
+    "mae": 0.0,
+    "match": true
+  },
+  {
+    "sae": "jrsh",
+    "paper_exp": "decoder-row add (no official hook)",
+    "dreamreader": "SAEManager add_indx use_delta",
+    "l_inf": 1.0,
+    "mae": 0.038293201476335526,
+    "match": false
+  },
+  {
+    "sae": "jrsh",
+    "paper_exp": "decoder-row add (no official hook)",
+    "dreamreader": "SAEManager scale_indx use_delta",
+    "l_inf": 1.0,
+    "mae": 0.04913330078125,
+    "match": false
+  }
+]

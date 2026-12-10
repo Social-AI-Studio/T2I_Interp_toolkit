@@ -1,0 +1,42 @@
+[
+  {
+    "module_path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2",
+    "head_idx": 0,
+    "n_heads": 8
+  },
+  {
+    "module_path": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2",
+    "head_idx": 3,
+    "n_heads": 8
+  },
+  {
+    "module_path": "unet.down_blocks.1.attentions.1.transformer_blocks.0.attn2",
+    "head_idx": 7,
+    "n_heads": 8
+  },
+  {
+    "module_path": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2",
+    "head_idx": 1,
+    "n_heads": 8
+  },
+  {
+    "module_path": "unet.down_blocks.2.attentions.1.transformer_blocks.0.attn2",
+    "head_idx": 5,
+    "n_heads": 8
+  },
+  {
+    "module_path": "unet.mid_block.attentions.0.transformer_blocks.0.attn2",
+    "head_idx": 2,
+    "n_heads": 8
+  },
+  {
+    "module_path": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2",
+    "head_idx": 4,
+    "n_heads": 8
+  },
+  {
+    "module_path": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2",
+    "head_idx": 6,
+    "n_heads": 8
+  }
+]

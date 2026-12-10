@@ -1,0 +1,223 @@
+{
+  "model_id": "CompVis/stable-diffusion-v1-4",
+  "revision": "main",
+  "device": "cuda:2",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "steps": 8,
+  "n_prompts": 16,
+  "n_heads": 8,
+  "n_windows": 3,
+  "n_alphas": 3,
+  "windows": [
+    [
+      0,
+      3
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      6,
+      8
+    ]
+  ],
+  "alphas": [
+    1.0,
+    5.0,
+    10.0
+  ],
+  "raw": [
+    {
+      "rep": 0,
+      "implementation": "NNsight",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 90.5875927824527,
+      "seconds_per_image": 0.23590518953763726,
+      "peak_gpu_memory_gb": 3.101116180419922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 0,
+      "implementation": "NNsight",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 33.99477123655379,
+      "seconds_per_image": 0.23607480025384575,
+      "peak_gpu_memory_gb": 3.097698211669922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "NNsight",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 90.37154585681856,
+      "seconds_per_image": 0.235342567335465,
+      "peak_gpu_memory_gb": 3.101116180419922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "NNsight",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 33.94691736809909,
+      "seconds_per_image": 0.23574248172291037,
+      "peak_gpu_memory_gb": 3.097698211669922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "NNsight",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 91.63217694684863,
+      "seconds_per_image": 0.23862546079908498,
+      "peak_gpu_memory_gb": 3.101116180419922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "NNsight",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 34.30613638088107,
+      "seconds_per_image": 0.23823705820056298,
+      "peak_gpu_memory_gb": 3.097698211669922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 0,
+      "implementation": "DreamReader",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 85.14083101414144,
+      "seconds_per_image": 0.22172091409932668,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 0,
+      "implementation": "DreamReader",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 32.09295322559774,
+      "seconds_per_image": 0.22286773073331764,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "DreamReader",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 84.68417807295918,
+      "seconds_per_image": 0.22053171373166455,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "DreamReader",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 31.80656235665083,
+      "seconds_per_image": 0.22087890525451964,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "DreamReader",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 84.22421932779253,
+      "seconds_per_image": 0.2193339044994597,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "DreamReader",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 31.747006807476282,
+      "seconds_per_image": 0.22046532505191863,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    }
+  ],
+  "oom": [],
+  "summary": [
+    {
+      "workload": "ablation",
+      "implementations": {
+        "NNsight": {
+          "images": 384,
+          "mean_time_s": 90.86377186203997,
+          "std_time_s": 0.6741690064730453,
+          "mean_s_per_image": 0.23662440589072908,
+          "mean_peak_gpu_memory_gb": 3.101116180419922,
+          "reps": [
+            90.5875927824527,
+            90.37154585681856,
+            91.63217694684863
+          ]
+        },
+        "DreamReader": {
+          "images": 384,
+          "mean_time_s": 84.68307613829772,
+          "std_time_s": 0.45830683671842504,
+          "mean_s_per_image": 0.2205288441101503,
+          "mean_peak_gpu_memory_gb": 3.095867156982422,
+          "reps": [
+            85.14083101414144,
+            84.68417807295918,
+            84.22421932779253
+          ]
+        }
+      },
+      "runtime_difference": {
+        "runtime_difference_pct_from_means": -6.80215623573992,
+        "per_rep_runtime_difference_pct_mean": -6.79682291878642,
+        "per_rep_runtime_difference_pct_std": 1.1239101538618779
+      }
+    },
+    {
+      "workload": "steering",
+      "implementations": {
+        "NNsight": {
+          "images": 144,
+          "mean_time_s": 34.08260832851132,
+          "std_time_s": 0.1950540715511503,
+          "mean_s_per_image": 0.2366847800591064,
+          "mean_peak_gpu_memory_gb": 3.097698211669922,
+          "reps": [
+            33.99477123655379,
+            33.94691736809909,
+            34.30613638088107
+          ]
+        },
+        "DreamReader": {
+          "images": 144,
+          "mean_time_s": 31.882174129908282,
+          "std_time_s": 0.18495292980679978,
+          "mean_s_per_image": 0.22140398701325195,
+          "mean_peak_gpu_memory_gb": 3.095867156982422,
+          "reps": [
+            32.09295322559774,
+            31.80656235665083,
+            31.747006807476282
+          ]
+        }
+      },
+      "runtime_difference": {
+        "runtime_difference_pct_from_means": -6.456178991331174,
+        "per_rep_runtime_difference_pct_mean": -6.453044284691819,
+        "per_rep_runtime_difference_pct_std": 0.9413917417503002
+      }
+    }
+  ]
+}

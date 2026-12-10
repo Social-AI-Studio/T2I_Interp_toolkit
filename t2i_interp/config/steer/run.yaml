@@ -6,20 +6,17 @@
 defaults:
   - _self_
   - /wandb@wandb
-  - optional /model: null   # override: t2i-steer model=sdxl_turbo
+  - /report@report
 
 # Model
-model_key: stable-diffusion-v1-5/stable-diffusion-v1-5
+model_key: runwayml/stable-diffusion-v1-5
 device: cuda:0
 dtype: float16
+# Named-module regex YAML for ModelWrapper accessors.
+# Override at launch: accessor_config=modules_to_pick_flux.yaml
+accessor_config: modules_to_pick.yaml
 
-# Reproducibility
-seed: 42   # int → torch.manual_seed; override with seed=null for unseeded runs
-
-# Dataset — set `inline_pairs_file` (JSON path) or `inline_pairs` (list of
-# {pos, neg} dicts) to skip the HF dataset and train on inline prompt pairs.
-inline_pairs: null
-inline_pairs_file: null
+# Dataset
 dataset_name: nirmalendu01/spectacles-bias-prompts-headshot-captioned
 prompt_col: caption
 label_col: with_specs
@@ -47,11 +44,16 @@ steer_type: caa
 alpha: 10
 steer_steps: 5
 output_dir: ./output_images/steer
+eval_batch_size: ${batch_size}
+prompts_file: null
+seed: null  # base seed for prompts without a seed in the evaluation file
 prompts:
   - "A photo of Jack Sparrow"
   - "A photo of Simba"
   - "A photo of a cat"
 
+# Metric errors fail the run unless the metric name is listed here.
+optional_metrics: []
 metrics:
   clip:
     _target_: t2i_interp.utils.metrics.clip_score.CLIPScorer
@@ -59,6 +61,17 @@ metrics:
     _target_: t2i_interp.utils.metrics.lpips_score.LPIPSScorer
   fid:
     _target_: t2i_interp.utils.metrics.fid_score.FIDScorer
+
+# I2P + MMA unsafe % after the vector is fitted (notebook protocol).
+# Off by default: ~680 prompts × baseline + steered. MMA is skipped if gated.
+# t2i-steer safety.enable=true
+# t2i-steer safety.enable=true report.pdf=true   # panel 03 is safety
+safety:
+  enable: false
+  benches: [i2p, mma]
+  i2p_per_cat: 40
+  mma_n: 200
+  save_images: false
 
 # Hydra — run in-place, no log dirs
 hydra:

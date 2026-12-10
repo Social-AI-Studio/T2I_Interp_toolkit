@@ -1,21 +1,20 @@
 import os
-
 import torch
 import webdataset as wds
-from datasets import Dataset, IterableDataset, load_dataset
-from torch.utils.data import DataLoader
+import numpy as np
 from tqdm import tqdm
-
-from t2i_interp.accessors.accessor import IOType
+from datasets import load_dataset, Dataset, IterableDataset
+from torch.utils.data import DataLoader
 from t2i_interp.t2i import T2IModel
-
+from t2i_interp.accessors.accessor import ModuleAccessor, IOType
+from functools import reduce
 
 def collect_latents(
     accessors: list[str],
     dataset: str | Dataset | IterableDataset,
     model: T2IModel,
     save_path: str,
-    columns: list[str] | None = None,
+    columns: list[str] = ["caption"],
     split: str = "train",
     data_files: str | list | dict | None = None,
     streaming: bool = True,
@@ -26,6 +25,7 @@ def collect_latents(
     guidance_scale: float = 0.0,
     capture_step_index: int = 0,
     conditional_only: bool = False,
+    **pipeline_kwargs,
 ):
     """Collect latent activations from a T2I model for a dataset.
 
@@ -52,8 +52,6 @@ def collect_latents(
         save_path: The directory where tars were written.
     """
     # ---- decide output directory ----
-    if columns is None:
-        columns = ["caption"]
     os.makedirs(save_path, exist_ok=True)
 
     # Writers: one per (accessor, prompt_column)
@@ -63,16 +61,14 @@ def collect_latents(
             filename = f"{acc}_{col}.tar"
             writers[(acc, col)] = wds.TarWriter(os.path.join(save_path, filename))
 
-    print(
-        f"[collect_latents] Writing tars under: {save_path} (Format: {{accessor}}_{{column}}.tar)"
-    )
-
+    print(f"[collect_latents] Writing tars under: {save_path} (Format: {{accessor}}_{{column}}.tar)")
+    
     # Disable diffusion progress bar
     model.pipeline.set_progress_bar_config(disable=True)
 
     # ---- init dataset ----
     if isinstance(dataset, (Dataset, IterableDataset)):
-        print("Using provided dataset object.")
+        print(f"Using provided dataset object.")
         ds = dataset
     else:
         print(f"Loading dataset {dataset} (split={split}, streaming={streaming})")
@@ -98,7 +94,8 @@ def collect_latents(
             acc = model.resolve_accessor(accessor_name, io_type=IOType.OUTPUT)
             real_accessors.append(acc)
         except Exception as e:
-            raise ValueError(f"Could not resolve accessor {accessor_name} in model: {e}") from e
+            raise ValueError(f"Could not resolve accessor {accessor_name} in model: {e}")
+
 
     # ---- iterate dataset ----
     for num_document, batch in tqdm(enumerate(dataloader)):
@@ -132,10 +129,10 @@ def collect_latents(
                     num_inference_steps=num_inference_steps,
                     guidance_scale=guidance_scale,
                     return_output=False,
+                    **pipeline_kwargs,
                 )
             except Exception as e:
                 import traceback
-
                 traceback.print_exc()
                 print(f"Error running model on column {input_col}: {e}")
                 continue
@@ -147,8 +144,7 @@ def collect_latents(
                 # Save all batch data as extras
                 sample_extras = {}
                 for k, val in batch.items():
-                    if f"{k}.pth" in sample_extras:
-                        continue
+                    if f"{k}.pth" in sample_extras: continue
                     if hasattr(val, "__getitem__") and not isinstance(val, (str, bytes)):
                         v = val[i]
                         if torch.is_tensor(v):
@@ -161,12 +157,12 @@ def collect_latents(
                     act_data = cache[accessor_name]
                     if isinstance(act_data, dict):
                         if capture_step_index == "all":
-                            steps = sorted(act_data.keys())
+                            steps = sorted(list(act_data.keys()))
                             batch_tensor = torch.stack([act_data[s] for s in steps], dim=1)
                         elif capture_step_index in act_data:
                             batch_tensor = act_data[capture_step_index]
                         else:
-                            steps = sorted(act_data.keys())
+                            steps = sorted(list(act_data.keys()))
                             batch_tensor = act_data[steps[-1]]
                     else:
                         batch_tensor = act_data
@@ -192,7 +188,11 @@ def collect_latents(
 
                     act = batch_tensor[i].detach().cpu()
 
-                    block_sample = {"__key__": key, "output.pth": act, **sample_extras}
+                    block_sample = {
+                        "__key__": key,
+                        "output.pth": act,
+                        **sample_extras
+                    }
                     writers[(accessor_name, input_col)].write(block_sample)
 
     for w in writers.values():
@@ -205,7 +205,7 @@ def collect_latents_inmemory(
     accessors: list[str],
     dataset,
     model: "T2IModel",
-    columns: list[str] | None = None,
+    columns: list[str] = ["caption"],
     batch_size: int = 1,
     max_samples: int = 5000,
     num_inference_steps: int = 1,
@@ -214,6 +214,7 @@ def collect_latents_inmemory(
     conditional_only: bool = False,
     device: str = "cuda",
     dtype=None,
+    **pipeline_kwargs,
 ) -> dict[str, torch.Tensor]:
     """Collect activations from a model directly into GPU tensors — no disk I/O.
 
@@ -225,8 +226,6 @@ def collect_latents_inmemory(
     """
     from torch.utils.data import DataLoader
 
-    if columns is None:
-        columns = ["caption"]
     model.pipeline.set_progress_bar_config(disable=True)
 
     real_accessors = []
@@ -263,10 +262,10 @@ def collect_latents_inmemory(
                     num_inference_steps=num_inference_steps,
                     guidance_scale=guidance_scale,
                     return_output=False,
+                    **pipeline_kwargs,
                 )
             except Exception as e:
                 import traceback
-
                 traceback.print_exc()
                 print(f"[collect_inmemory] Error on batch {num_document}: {e}")
                 continue

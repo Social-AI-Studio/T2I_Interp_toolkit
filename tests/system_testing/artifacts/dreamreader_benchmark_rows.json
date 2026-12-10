@@ -1,0 +1,65 @@
+{
+  "rows": [
+    {
+      "rep": 0,
+      "implementation": "DreamReader",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 85.14083101414144,
+      "seconds_per_image": 0.22172091409932668,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 0,
+      "implementation": "DreamReader",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 32.09295322559774,
+      "seconds_per_image": 0.22286773073331764,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "DreamReader",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 84.68417807295918,
+      "seconds_per_image": 0.22053171373166455,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "DreamReader",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 31.80656235665083,
+      "seconds_per_image": 0.22087890525451964,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "DreamReader",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 84.22421932779253,
+      "seconds_per_image": 0.2193339044994597,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "DreamReader",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 31.747006807476282,
+      "seconds_per_image": 0.22046532505191863,
+      "peak_gpu_memory_gb": 3.095867156982422,
+      "allocated_at_start_gb": 2.0406293869018555
+    }
+  ],
+  "oom": []
+}

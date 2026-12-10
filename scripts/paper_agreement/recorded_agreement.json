@@ -1,0 +1,29 @@
+{
+  "maliha_head_ablation": {
+    "workflow": "Localization",
+    "reference": "Cross-Attention Interventions",
+    "experiment": "Targeted head ablation",
+    "module": "down_blocks.0.attentions.0.transformer_blocks.0.attn2.processor",
+    "head": 0,
+    "pixel_linf": 0.0,
+    "latent_linf": 0.0,
+    "published_helper_vs_dr_pixel_linf": 23.0
+  },
+  "casteer_erasure": {
+    "workflow": "Steering",
+    "reference": "CASteer",
+    "experiment": "Matched concept erasure",
+    "beta": 2.0,
+    "n_layers": 16,
+    "pixel_linf": 0.0,
+    "latent_linf": 0.0
+  },
+  "unbox_add_feature": {
+    "workflow": "SAEs",
+    "reference": "SDXL-Unbox",
+    "experiment": "add_feature",
+    "pixel_linf": 0.0,
+    "latent_linf": 0.0,
+    "note": "DreamReader run_with_hooks wrapping the unbox add_feature function"
+  }
+}

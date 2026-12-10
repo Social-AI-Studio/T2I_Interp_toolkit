@@ -3,11 +3,11 @@ from __future__ import annotations
 import io
 import json
 import os
+import json
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from itertools import islice
-from pathlib import Path
 from typing import (
     Any,
     TypeVar,
@@ -17,6 +17,7 @@ import numpy as np
 import torch
 import zstandard as zstd
 from datasets import load_dataset
+
 from pydantic import BaseModel
 
 # from t2i_interp.utils.text_image_buffer import TextImageActivationBuffer
@@ -33,6 +34,8 @@ T = TypeVar("T")
 #     AutoEncoderNew,
 #     JumpReluAutoEncoder,
 # )
+
+from pathlib import Path
 
 
 def reshape_like(vec, x):
@@ -134,7 +137,7 @@ def get_nested_folders(path: str) -> list[str]:
     """
     folder_names = []
 
-    for root, _dirs, files in os.walk(path):
+    for root, dirs, files in os.walk(path):
         if "ae.pt" in files:
             folder_names.append(root)
 
@@ -178,7 +181,7 @@ def get_nested_folders(path: str) -> list[str]:
 #     return dictionary, config
 
 
-def encode_prompt(prompt: str, model: Any):
+def encode_prompt(prompt: str, model: DiffusionModel):
     prompt_embeds, negative_prompt_embeds = model.pipeline.encode_prompt(
         prompt, model.device, 1, True, None
     )  # tokens for empty prompt
@@ -319,7 +322,7 @@ def preprocess_image(image, target_size=512):
     import numpy as np
     import torch
     from PIL import Image
-
+    
     image = image.convert("RGB").resize((target_size, target_size), resample=Image.BILINEAR)
     arr = np.array(image, dtype=np.float32) / 255.0
     arr = np.transpose(arr, (2, 0, 1))
@@ -475,7 +478,7 @@ class ShardedActivationMemmapDataset:
         row = int(global_idx - self._prefix[s])
         return s, row
 
-    def _load_indices(self, idxs: np.ndarray) -> torch.Tensor:
+    def _load_indices(self, idxs: np.ndarray) -> t.Tensor:
         """
         Load a set of global row indices, grouping by shard to minimize opens.
         Returns a torch tensor of shape [B, D] on CPU (optionally pinned),
@@ -779,11 +782,11 @@ def normalize_batch(
 ) -> list[torch.Tensor]:
     """
     Standardizes batch (inputs or targets) to a list of tensors on device.
-
+    
     Args:
         batch: Tensor, list of Tensors, or tuple of Tensors.
         device: Target device.
-
+        
     Returns:
         list[torch.Tensor]: List of processed tensors. Squeezes (N, 1) -> (N,).
     """
@@ -810,7 +813,7 @@ def normalize_batch(
             processed.append(item)
         else:
             processed.append(item)
-
+            
     return processed
 
 
@@ -858,14 +861,12 @@ class ActivationConfig:
     buffer_kwargs: dict[str, Any] = field(default_factory=dict)
     # pipe_kwargs: Dict[str, Any]   = field(default_factory=dict)
 
-
 def save_json(data: Any, filepath: str | Path) -> None:
     """Save data to a JSON file gracefully."""
-    with open(filepath, "w", encoding="utf-8") as f:
+    with open(filepath, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=4, default=str)
-
 
 def load_json(filepath: str | Path) -> Any:
     """Load data from a JSON file."""
-    with open(filepath, encoding="utf-8") as f:
+    with open(filepath, 'r', encoding='utf-8') as f:
         return json.load(f)

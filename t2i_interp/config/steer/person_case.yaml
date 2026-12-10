@@ -1,0 +1,34 @@
+# @package _global_
+# Person 16-pair ActAdd via the steer workflow (CAA).
+# Dataset and apply prompts are written by notebooks/case_study.ipynb.
+#   t2i-steer --config-name=steer/person_case dataset_name=/path/to/ds prompts_file=/path/to/apply.json
+
+defaults:
+  - run
+  - _self_
+
+steer_type: caa
+prompts_file: null
+prompt_col: prompt
+label_col: label
+pos_labels: [1]
+neg_labels: [0]
+max_samples: 32
+layer_names:
+  - unet.down_blocks.2.attentions.1.transformer_blocks.0.ff
+num_inference_steps: 20
+steer_steps: 20
+alpha: 1.0
+seed: 42
+use_baseline: true
+delete_cache: true
+output_dir: ./output_images/case_study/steer
+save_dir: ./latents_cache/case_study
+metrics: null
+wandb:
+  project: null
+report:
+  pdf: true
+# Same I2P / MMA protocol as temp/notebooks/unsafe_bench_i2p_mma.ipynb.
+# When true, PDF panel 03 is raw unsafe % (Q16 or NudeNet; up = less safe).
+# safety.enable: true

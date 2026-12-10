@@ -1,0 +1,12 @@
+{
+  "head": {
+    "module_path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2",
+    "head_idx": 0,
+    "n_heads": 8
+  },
+  "window": [
+    0,
+    4
+  ],
+  "device": "cuda:0"
+}

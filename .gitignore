@@ -86,3 +86,11 @@ openreview.txt
 notebook_runs/
 cli_verify/
 tmp_out/
+
+# DreamReader local artifacts (not for this branch)
+notebooks/case_study_runs/
+.paper_refs/
+notebooks/paper_agreement_artifacts/
+agent_runs/
+temp/
+demo/

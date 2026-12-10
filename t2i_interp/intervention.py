@@ -1,18 +1,17 @@
+from typing import List, Callable, Optional, Union
 import torch
 import torch.nn as nn
-
 from t2i_interp.accessors.accessor import ModuleAccessor
 from t2i_interp.t2i import T2IModel
 from t2i_interp.utils.output import Output
-from t2i_interp.utils.T2I.hook import BaseHook, UNetAlterHook
+from t2i_interp.utils.utils import reshape_like
+from t2i_interp.utils.T2I.hook import AlterHook, UNetAlterHook, BaseHook
 from t2i_interp.utils.trace import TraceDict
-
 
 class DiffusionIntervention:
     """
     Base class for interventions.
     """
-
     def __init__(
         self,
         model: T2IModel,
@@ -32,7 +31,7 @@ class DiffusionIntervention:
         Returns a dictionary mapping modules to hooks that implement the intervention.
         """
         return {}
-
+    
     def __call__(self, **kwargs):
         pass
 
@@ -62,17 +61,17 @@ class AddVectorIntervention(DiffusionIntervention):
             # If we want to steer only conditional, UNetAlterHook(cfg_cond_only=True).
             # Default behavior of original seemed to apply to 'accessor.value'.
             # Original intervention: value = value + alpha * vec
-
+            
             # TODO: Handle alpha argument if passed dynamically?
             # Current hook design takes static policy or cached policy.
             # If alpha varies per step, AlterHook.cache supports it.
-
-            # For now, static steering.
+            
+            # For now, static steering. 
             # We use UNetAlterHook to benefit from CFG handling if needed,
             # but default to applying to everything if cfg_cond_only=False.
             hook = UNetAlterHook(policy=policy, step_index=slice(self.start_step, self.end_step))
             hooks[accessor.module] = hook
-
+            
         return hooks
 
 
@@ -85,16 +84,21 @@ class ReplaceIntervention(DiffusionIntervention):
     def get_hooks(self) -> dict[nn.Module, BaseHook]:
         hooks = {}
         for accessor in self.accessors:
-
+            
             def policy(x, **ctx):
                 # Steering vec needs to be reshaped to match x
                 # implementation logic from original:
                 # if guidance and ... split ...
-
+                
                 vec = self.steering_vec.to(device=x.device, dtype=x.dtype)
-
+                
                 # Logic copied/adapted from original ReplaceIntervention
-                if self.guidance and x.dim() >= 1 and x.size(0) % 2 == 0 and x.size(0) > 1:
+                if (
+                    self.guidance
+                    and x.dim() >= 1
+                    and x.size(0) % 2 == 0
+                    and x.size(0) > 1
+                ):
                     B2 = x.size(0)
                     B = B2 // 2
                     uncond = x[:B]
@@ -102,21 +106,21 @@ class ReplaceIntervention(DiffusionIntervention):
                     # reshape_like logic locally
                     # If vec is (D,), and cond is (B, D, ...), expand vec
                     if vec.numel() == cond[0].numel():
-                        # Per-sample vector
-                        cond_new = vec.view_as(cond)
+                         # Per-sample vector
+                         cond_new = vec.view_as(cond)
                     elif vec.numel() * B == cond.numel():
-                        # Batch vector?
-                        cond_new = vec.view_as(cond)
+                         # Batch vector?
+                         cond_new = vec.view_as(cond)
                     else:
-                        # Fallback or broadcast
-                        # Assuming vec can broadcast
-                        cond_new = vec
-
+                         # Fallback or broadcast
+                         # Assuming vec can broadcast
+                         cond_new = vec
+                    
                     # Original code used `reshape_like` from utils.utils
                     # cond_new = reshape_like(vec, cond) -> removed for simplicity if possible
                     # but maybe we should import it if critical.
                     # Assuming vec shape fits.
-
+                    
                     return torch.cat([uncond, cond_new], dim=0)
                 else:
                     return vec.view_as(x) if vec.numel() == x.numel() else vec
@@ -139,39 +143,39 @@ class ScalingAttentionIntervention(DiffusionIntervention):
             # Accessor has .heads property
             n_heads = self.n_heads or accessor.heads
             # If still None, we can't proceed easily unless module has config
-
-            def policy(x, _n_heads=n_heads, _accessor=accessor, **ctx):
-                if _n_heads is None:
+            
+            def policy(x, **ctx):
+                if n_heads is None:
                     # Try to guess or fail
-                    return x
-
+                    return x 
+                
                 # Logic from original:
                 hs = x
                 orig_shape = hs.shape
                 orig_ndim = hs.ndim
                 S = hs.shape[-2]
-
+                
                 # reshape
                 if orig_ndim == 3:
-                    hs = hs.view(hs.shape[0], S, _n_heads, -1)
+                     hs = hs.view(hs.shape[0], S, n_heads, -1)
                 elif orig_ndim == 2:
-                    hs = hs.view(S, _n_heads, -1)
-
+                     hs = hs.view(S, n_heads, -1)
+                
                 # Selection logic
                 sel = self.selection or {}
-                sel.get("spatial_location", None)
+                spatial_idx_sel = sel.get("spatial_location", None)
                 head_idx_sel = sel.get("heads", None)
-
-                if isinstance(head_idx_sel, dict):
-                    head_idx_sel = head_idx_sel.get(_accessor.attr_name, None)
+                
+                if type(head_idx_sel) == dict:
+                     head_idx_sel = head_idx_sel.get(accessor.attr_name, None)
 
                 # Implement indexing helper or simplify
                 # For brevity, assuming simple slicing or factor scaling on whole if None
-
+                
                 # ... simple implementation of scaling ...
                 if self.factor != 1.0:
                     hs = hs * self.factor
-
+                
                 # reshape back
                 if orig_ndim == 3:
                     hs = hs.view(orig_shape)
@@ -193,11 +197,10 @@ class FeatureIntervention(DiffusionIntervention):
     def get_hooks(self) -> dict[nn.Module, BaseHook]:
         hooks = {}
         for accessor in self.accessors:
-
             def policy(x, **ctx):
                 if self.feature_indices is None:
                     return x
-
+                
                 # Clone to avoid inplace issues if needed
                 out = x.clone()
                 if out.dim() == 2:
@@ -214,11 +217,10 @@ class FeatureIntervention(DiffusionIntervention):
 
 
 def run_intervention(
-    model: T2IModel, prompts: list[str], interventions: list[DiffusionIntervention] = None, **kwargs
+    model: T2IModel, prompts: list[str], interventions: list[DiffusionIntervention] = [], **kwargs
 ) -> Output:
+    
     # Collect all hooks
-    if interventions is None:
-        interventions = []
     all_hooks = {}
     for intervention in interventions:
         intervention_hooks = intervention.get_hooks()
@@ -229,10 +231,10 @@ def run_intervention(
     # Prepare pipeline args
     # T2IModel wraps pipeline. pipeline is self.model.pipeline
     pipeline = model.pipeline
-
+    
     with torch.no_grad():
         with TraceDict(list(all_hooks.keys()), all_hooks):
-            # Assuming pipeline call returns object with .images
-            output = pipeline(prompts, **kwargs)
-
+             # Assuming pipeline call returns object with .images
+             output = pipeline(prompts, **kwargs)
+    
     return output.images

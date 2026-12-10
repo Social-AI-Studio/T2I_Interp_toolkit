@@ -1,0 +1,110 @@
+{
+  "model_id": "CompVis/stable-diffusion-v1-4",
+  "revision": "main",
+  "device": "cuda:0",
+  "steps": 4,
+  "head": {
+    "module_path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2",
+    "head_idx": 0,
+    "n_heads": 8
+  },
+  "window": [
+    0,
+    4
+  ],
+  "hook_cleanup_baseline_max_abs": 0.0,
+  "images": {
+    "baseline": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "mse": 0.0,
+      "shape_a": [
+        512,
+        512,
+        3
+      ],
+      "shape_b": [
+        512,
+        512,
+        3
+      ],
+      "allclose_1e5": true,
+      "allclose_1e3": true,
+      "allclose_1e2": true
+    },
+    "head_ablation": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "mse": 0.0,
+      "shape_a": [
+        512,
+        512,
+        3
+      ],
+      "shape_b": [
+        512,
+        512,
+        3
+      ],
+      "allclose_1e5": true,
+      "allclose_1e3": true,
+      "allclose_1e2": true
+    },
+    "steering_alpha5": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "mse": 0.0,
+      "shape_a": [
+        512,
+        512,
+        3
+      ],
+      "shape_b": [
+        512,
+        512,
+        3
+      ],
+      "allclose_1e5": true,
+      "allclose_1e3": true,
+      "allclose_1e2": true
+    }
+  },
+  "latents": {
+    "baseline": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "mse": 0.0,
+      "shape_a": [
+        4,
+        64,
+        64
+      ],
+      "shape_b": [
+        4,
+        64,
+        64
+      ],
+      "allclose_1e5": true,
+      "allclose_1e3": true,
+      "allclose_1e2": true
+    },
+    "head_ablation": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "mse": 0.0,
+      "shape_a": [
+        4,
+        64,
+        64
+      ],
+      "shape_b": [
+        4,
+        64,
+        64
+      ],
+      "allclose_1e5": true,
+      "allclose_1e3": true,
+      "allclose_1e2": true
+    }
+  }
+}

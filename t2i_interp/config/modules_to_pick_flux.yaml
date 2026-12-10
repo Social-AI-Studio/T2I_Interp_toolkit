@@ -1,0 +1,7 @@
+# Flux.1-schnell / Flux.1-dev (diffusers FluxTransformer2DModel).
+# Pass at launch: accessor_config=modules_to_pick_flux.yaml
+# Names are regex-searched against transformer.named_modules().
+patterns:
+  - "transformer_blocks"         # joint MMDiT blocks (also matches single_transformer_blocks)
+  - "single_transformer_blocks"  # explicit single-stream blocks
+  - "proj_out"                   # denoiser output projection

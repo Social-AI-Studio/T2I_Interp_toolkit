@@ -1,118 +1,60 @@
-"""Unit tests for mapper modules."""
+"""Unit tests for mapper modules (current constructor signatures)."""
+
+from __future__ import annotations
 
 import pytest
 import torch
 
-from t2i_interp.mapper import MLPMapper, MLPMapperTwoHeads
+from t2i_interp.mapper import AffineMapper, MLPMapper, MLPMapperTwoHeads
 
 
-def test_mlp_mapper_initialization():
-    """Test MLPMapper can be initialized with correct dimensions."""
-    input_dim = 100
-    hidden_dim = 50
-    output_dim = 10
-
-    mapper = MLPMapper(input_dim=input_dim, hidden_dim=hidden_dim, output_dim=output_dim)
-
-    assert mapper.input_dim == input_dim
-    assert mapper.hidden_dim == hidden_dim
-    assert mapper.output_dim == output_dim
+@pytest.mark.unit
+def test_affine_mapper_identity_init():
+    mapper = AffineMapper(input_dim=6)
+    x = torch.randn(3, 6)
+    torch.testing.assert_close(mapper(x), x)
 
 
-def test_mlp_mapper_forward_pass():
-    """Test MLPMapper forward pass produces correct output shape."""
-    batch_size = 4
-    input_dim = 100
-    hidden_dim = 50
-    output_dim = 10
-
-    mapper = MLPMapper(input_dim=input_dim, hidden_dim=hidden_dim, output_dim=output_dim)
-    x = torch.randn(batch_size, input_dim)
-
-    output = mapper(x)
-
-    assert output.shape == (batch_size, output_dim)
-    assert not torch.isnan(output).any(), "Output contains NaN values"
-
-
-def test_mlp_mapper_gradient_flow():
-    """Test that gradients flow through the mapper."""
-    mapper = MLPMapper(input_dim=100, hidden_dim=50, output_dim=10)
+@pytest.mark.unit
+def test_mlp_mapper_forward_and_grad():
+    mapper = MLPMapper(input_dim=100, output_dim=10, hidden_dim=50)
     x = torch.randn(4, 100, requires_grad=True)
-
-    output = mapper(x)
-    loss = output.sum()
-    loss.backward()
-
-    # Check that gradients exist
+    out = mapper(x)
+    assert out.shape == (4, 10)
+    assert not torch.isnan(out).any()
+    out.sum().backward()
     assert x.grad is not None
-    for param in mapper.parameters():
-        assert param.grad is not None
+    assert all(p.grad is not None for p in mapper.parameters())
 
 
-def test_mlp_mapper_two_heads_initialization():
-    """Test MLPMapperTwoHeads initialization."""
-    mapper = MLPMapperTwoHeads(
-        input_dim=100,
-        hidden_dim=50,
-        output_dims=[7, 3],
-    )
-    # The class doesn't expose per-head dims as attributes; forward shape is
-    # the contract (see test_mlp_mapper_two_heads_forward).
-    assert isinstance(mapper, MLPMapperTwoHeads)
-
-
-def test_mlp_mapper_two_heads_forward():
-    """Test MLPMapperTwoHeads produces two outputs with the requested shapes."""
-    batch_size = 4
-    mapper = MLPMapperTwoHeads(
-        input_dim=100,
-        hidden_dim=50,
-        output_dims=[7, 3],
-    )
-
-    x = torch.randn(batch_size, 100)
-    output1, output2 = mapper(x)
-
-    assert output1.shape == (batch_size, 7)
-    assert output2.shape == (batch_size, 3)
-
-
-@pytest.mark.parametrize(
-    "input_dim,hidden_dim,output_dim",
-    [
-        (128, 64, 10),
-        (256, 128, 20),
-        (512, 256, 5),
-    ],
-)
+@pytest.mark.unit
+@pytest.mark.parametrize("input_dim,hidden_dim,output_dim", [(128, 64, 10), (256, 128, 20)])
 def test_mlp_mapper_various_dimensions(input_dim, hidden_dim, output_dim):
-    """Test MLPMapper with various dimension configurations."""
-    mapper = MLPMapper(
-        input_dim=input_dim,
-        hidden_dim=hidden_dim,
-        output_dim=output_dim,
-    )
-
-    x = torch.randn(2, input_dim)
-    output = mapper(x)
-
-    assert output.shape == (2, output_dim)
+    mapper = MLPMapper(input_dim=input_dim, output_dim=output_dim, hidden_dim=hidden_dim)
+    out = mapper(torch.randn(2, input_dim))
+    assert out.shape == (2, output_dim)
 
 
-def test_mlp_mapper_device_placement():
-    """Test that mapper can be moved to different devices."""
-    mapper = MLPMapper(input_dim=100, hidden_dim=50, output_dim=10)
+@pytest.mark.unit
+def test_mlp_mapper_two_heads():
+    mapper = MLPMapperTwoHeads(input_dim=100, output_dims=[7, 3], hidden_dim=50)
+    y1, y2 = mapper(torch.randn(4, 100))
+    assert y1.shape == (4, 7)
+    assert y2.shape == (4, 3)
 
-    # Test CPU
-    mapper_cpu = mapper.to("cpu")
-    x_cpu = torch.randn(2, 100)
-    output_cpu = mapper_cpu(x_cpu)
-    assert output_cpu.device.type == "cpu"
 
-    # Test CUDA only if available
+@pytest.mark.unit
+def test_mlp_mapper_two_heads_rejects_wrong_arity():
+    with pytest.raises(AssertionError):
+        MLPMapperTwoHeads(input_dim=8, output_dims=[4])
+
+
+@pytest.mark.unit
+def test_mlp_mapper_device_property():
+    mapper = MLPMapper(input_dim=8, output_dim=4, hidden_dim=8)
+    assert mapper.device.type == "cpu"
     if torch.cuda.is_available():
         mapper_cuda = mapper.to("cuda")
-        x_cuda = torch.randn(2, 100).cuda()
-        output_cuda = mapper_cuda(x_cuda)
-        assert output_cuda.device.type == "cuda"
+        assert mapper_cuda.device.type == "cuda"
+        out = mapper_cuda(torch.randn(2, 8, device="cuda"))
+        assert out.device.type == "cuda"

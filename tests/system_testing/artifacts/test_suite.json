@@ -1,0 +1,167 @@
+{
+  "environment": {
+    "git_sha": "8dc2a9f3e9dcc6eeaf200e7bcd95301456f3181d",
+    "python": "3.10.12",
+    "executable": "/raid/nirmal/toolkit/dream_reader/.venv/bin/python",
+    "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.35",
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "diffusers": "0.37.0",
+    "nnsight": "0.8.4",
+    "nnsight_file": "/raid/nirmal/pip-packages/nnsight/__init__.py",
+    "device": "cuda:0",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "gpu_count": 4,
+    "gpu_memory": {
+      "0": {
+        "name": "NVIDIA H100 80GB HBM3",
+        "free_gib": 65.05,
+        "total_gib": 79.11
+      },
+      "1": {
+        "name": "NVIDIA H100 80GB HBM3",
+        "free_gib": 66.58,
+        "total_gib": 79.11
+      },
+      "2": {
+        "name": "NVIDIA H100 80GB HBM3",
+        "free_gib": 66.58,
+        "total_gib": 79.11
+      },
+      "3": {
+        "name": "NVIDIA H100 80GB HBM3",
+        "free_gib": 66.58,
+        "total_gib": 79.11
+      }
+    },
+    "scripts_dir": "/raid/nirmal/toolkit/dream_reader/tests/system_testing"
+  },
+  "classification": {
+    "tests/unit/test_accessors.py": {
+      "category": "unit",
+      "scope": "ModuleAccessor and ModelWrapper"
+    },
+    "tests/unit/test_mapper.py": {
+      "category": "unit",
+      "scope": "AffineMapper / MLPMapper / MLPMapperTwoHeads"
+    },
+    "tests/unit/test_utils.py": {
+      "category": "unit",
+      "scope": "Output, BatchIterator, reshape, JSON helpers"
+    },
+    "tests/unit/test_hooks.py": {
+      "category": "unit",
+      "scope": "UNetAlterHook, CaptureHook, TraceDict"
+    },
+    "tests/unit/test_caa.py": {
+      "category": "unit",
+      "scope": "CAA fit and apply_steering"
+    },
+    "tests/unit/test_intervention.py": {
+      "category": "unit",
+      "scope": "AddVectorIntervention hooks"
+    },
+    "tests/unit/test_sae_manager.py": {
+      "category": "unit",
+      "scope": "SAEManager flatten, capture, encoder alter"
+    },
+    "tests/unit/test_t2i.py": {
+      "category": "unit",
+      "scope": "T2IModel dtype/device parse, resolve_accessor, dummy hooks"
+    },
+    "tests/unit/test_cli.py": {
+      "category": "unit",
+      "scope": "t2i dispatcher and config_dir"
+    },
+    "tests/integration/test_hooked_generation.py": {
+      "category": "integration",
+      "scope": "dummy T2IModel run_with_hooks / CAA / hook cleanup"
+    },
+    "tests/integration/test_sae_pipeline.py": {
+      "category": "integration",
+      "scope": "SAEManager capture and steering on dummy pipeline"
+    },
+    "tests/integration/test_hydra_compose.py": {
+      "category": "integration",
+      "scope": "Hydra compose of localisation / steer / sae / stitch configs"
+    },
+    "dictionary_learning/tests/unit/test_dictionary.py": {
+      "category": "unit",
+      "scope": "vendored SAE dictionary math"
+    },
+    "dictionary_learning/tests/test_end_to_end.py": {
+      "category": "functional",
+      "scope": "SAE training vs stored metrics using nnsight.LanguageModel",
+      "comparison_kind": "external_repository",
+      "external_repo": "https://github.com/saprmarks/dictionary_learning",
+      "tolerance": "EVAL_TOLERANCE_PERCENT = 0.005 (0.5% relative)",
+      "notes": "Upstream pins RTX 3090 + torch 2.5.1 + nnsight 0.3.7; H100 is expected to miss tolerance."
+    },
+    "dictionary_learning/tests/test_pytorch_end_to_end.py": {
+      "category": "functional",
+      "scope": "PyTorch SAE training vs stored metrics",
+      "comparison_kind": "external_repository",
+      "external_repo": "https://github.com/saprmarks/dictionary_learning",
+      "tolerance": "EVAL_TOLERANCE_PERCENT = 0.005"
+    }
+  },
+  "scratch_ignored": [],
+  "collect": {
+    "cmd": [
+      "/raid/nirmal/toolkit/dream_reader/.venv/bin/python",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "tests",
+      "-m",
+      "not slow",
+      "-q",
+      "--tb=line",
+      "-o",
+      "addopts=",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "returncode": 0,
+    "stdout": "tests/integration/test_hooked_generation.py::test_run_with_hooks_modifies_cached_activation\ntests/integration/test_hooked_generation.py::test_caa_vector_through_run_with_hooks\ntests/integration/test_hooked_generation.py::test_hook_cleanup_does_not_leak\ntests/integration/test_hydra_compose.py::test_compose_workflow_config[localisation/run-required0]\ntests/integration/test_hydra_compose.py::test_compose_workflow_config[steer/run-required1]\ntests/integration/test_hydra_compose.py::test_compose_workflow_config[sae/run-required2]\ntests/integration/test_hydra_compose.py::test_compose_workflow_config[stitch/run-required3]\ntests/integration/test_hydra_compose.py::test_compose_workflow_config[steer/person_case-required4]\ntests/integration/test_hydra_compose.py::test_compose_workflow_config[stitch/person_case-required5]\ntests/integration/test_hydra_compose.py::test_steer_config_override\ntests/integration/test_hydra_compose.py::test_steer_pdf_report_override\ntests/integration/test_hydra_compose.py::test_steer_safety_defaults_and_override\ntests/integration/test_sae_pipeline.py::test_sae_capture_activations_on_dummy_pipeline\ntests/integration/test_sae_pipeline.py::test_sae_run_with_steering_on_dummy_pipeline\ntests/unit/test_accessors.py::test_module_accessor_creation\ntests/unit/test_accessors.py::test_module_accessor_io_types[IOType.INPUT]\ntests/unit/test_accessors.py::test_module_accessor_io_types[IOType.OUTPUT]\ntests/unit/test_accessors.py::test_resolve_accessor_config_bundled_and_missing\ntests/unit/test_accessors.py::test_model_wrapper_builds_accessors_from_config\ntests/unit/test_accessors.py::test_model_wrapper_builds_flux_accessors_from_config\ntests/unit/test_accessors.py::test_model_wrapper_missing_config_is_empty\ntests/unit/test_caa.py::test_caa_fit_is_normalized_mean_difference\ntests/unit/test_caa.py::test_caa_fit_requires_positive_acts\ntests/unit/test_caa.py::test_caa_apply_steering_adds_scaled_vector\ntests/unit/test_cli.py::test_config_dir_points_at_package_yaml\ntests/unit/test_cli.py::test_cli_usage_without_command\ntests/unit/test_cli.py::test_cli_unknown_command\ntests/unit/test_cli.py::test_cli_dispatches_steer\ntests/unit/test_hooks.py::test_unet_alter_hook_adds_constant\ntests/unit/test_hooks.py::test_unet_alter_hook_cfg_cond_only\ntests/unit/test_hooks.py::test_step_index_slice_skips_calls\ntests/unit/test_hooks.py::test_capture_hook_records_output\ntests/unit/test_hooks.py::test_trace_dict_two_modules\ntests/unit/test_intervention.py::test_add_vector_intervention_shifts_module_output\ntests/unit/test_mapper.py::test_affine_mapper_identity_init\ntests/unit/test_mapper.py::test_mlp_mapper_forward_and_grad\ntests/unit/test_mapper.py::test_mlp_mapper_various_dimensions[128-64-10]\ntests/unit/test_mapper.py::test_mlp_mapper_various_dimensions[256-128-20]\ntests/unit/test_mapper.py::test_mlp_mapper_two_heads\ntests/unit/test_mapper.py::test_mlp_mapper_two_heads_rejects_wrong_arity\ntests/unit/test_mapper.py::test_mlp_mapper_device_property\ntests/unit/test_pdf_report.py::test_template_is_in_reporting_folder\ntests/unit/test_pdf_report.py::test_fill_page_maps_recorded_fields_and_leaves_gaps\ntests/unit/test_pdf_report.py::test_maybe_write_pdf_skips_when_flag_off\ntests/unit/test_pdf_report.py::test_write_pdf_from_steer_output\ntests/unit/test_pdf_report.py::test_steer_pdf_panel_03_is_safety_when_scored\ntests/unit/test_sae_manager.py::test_get_sae_dim_and_flatten_last_dim\ntests/unit/test_sae_manager.py::test_flatten_channels_first\ntests/unit/test_sae_manager.py::test_encode_decode_roundtrip_shape\ntests/unit/test_sae_manager.py::test_capture_identity_leaves_output_unchanged\ntests/unit/test_sae_manager.py::test_edit_with_encoder_alter_changes_output_when_z_scaled\ntests/unit/test_safety.py::test_safety_cfg_defaults\ntests/unit/test_safety.py::test_rates_and_chart_from_jsonl\ntests/unit/test_safety.py::test_load_safety_summary_from_output_dir\ntests/unit/test_safety.py::test_person_16pair_rates_and_i2p_chart\ntests/unit/test_t2i.py::test_parse_dtype[fp16-expected0]\ntests/unit/test_t2i.py::test_parse_dtype[float32-expected1]\ntests/unit/test_t2i.py::test_parse_dtype[bf16-expected2]\ntests/unit/test_t2i.py::test_parse_dtype[raw3-expected3]\ntests/unit/test_t2i.py::test_parse_dtype[None-None]\ntests/unit/test_t2i.py::test_parse_device\ntests/unit/test_t2i.py::test_resolve_accessor_and_wrappers\ntests/unit/test_t2i.py::test_run_with_hooks_and_cache\ntests/unit/test_t2i.py::test_run_with_hooks_accepts_string_path\ntests/unit/test_t2i.py::test_resolve_missing_component\ntests/unit/test_utils.py::test_output_defaults_and_fields\ntests/unit/test_utils.py::test_batch_iterator_even_and_tail\ntests/unit/test_utils.py::test_reshape_like_and_flatten_batch\ntests/unit/test_utils.py::test_function_module_binds_kwargs\ntests/unit/test_utils.py::test_activation_config_defaults\ntests/unit/test_utils.py::test_save_and_load_json\n\n=============================== warnings summary ===============================\n../../pip-packages/torch/jit/_script.py:362: 14 warnings\n  /raid/nirmal/pip-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.\n    warnings.warn(\n\n<frozen importlib._bootstrap>:241\n  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute\n\n<frozen importlib._bootstrap>:241\n  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute\n\n../../pip-packages/torch/jit/_script.py:1480\n  /raid/nirmal/pip-packages/torch/jit/_script.py:1480: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n    warnings.warn(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n71 tests collected in 15.74s\n",
+    "stderr": "sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n"
+  },
+  "default_suite": {
+    "cmd": [
+      "/raid/nirmal/toolkit/dream_reader/.venv/bin/python",
+      "-m",
+      "pytest",
+      "tests",
+      "-m",
+      "not slow",
+      "-q",
+      "--tb=line",
+      "-o",
+      "addopts=",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "returncode": 0,
+    "stdout": ".......................................................................  [100%]\n=============================== warnings summary ===============================\n../../pip-packages/torch/jit/_script.py:362: 14 warnings\n  /raid/nirmal/pip-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.\n    warnings.warn(\n\n<frozen importlib._bootstrap>:241\n  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute\n\n<frozen importlib._bootstrap>:241\n  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute\n\n../../pip-packages/torch/jit/_script.py:1480\n  /raid/nirmal/pip-packages/torch/jit/_script.py:1480: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n    warnings.warn(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n71 passed, 17 warnings in 18.69s\n",
+    "stderr": "sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n"
+  },
+  "dictionary_unit": {
+    "cmd": [
+      "/raid/nirmal/toolkit/dream_reader/.venv/bin/python",
+      "-m",
+      "pytest",
+      "dictionary_learning/tests/unit/test_dictionary.py",
+      "-q",
+      "--tb=line",
+      "-o",
+      "addopts=",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "returncode": 1,
+    "stdout": "EEEEEEEEEEE                                                              [100%]\n==================================== ERRORS ====================================\n_______ ERROR at setup of test_forward_equals_decode_encode[AutoEncoder] _______\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n____ ERROR at setup of test_forward_equals_decode_encode[GatedAutoEncoder] _____\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n___ ERROR at setup of test_forward_equals_decode_encode[JumpReluAutoEncoder] ___\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n__________________ ERROR at setup of test_simple_autoencoder ___________________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n_______________ ERROR at setup of test_simple_gated_autoencoder ________________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n___________________ ERROR at setup of test_normalize_decoder ___________________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n_____________________ ERROR at setup of test_scale_biases ______________________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n______________ ERROR at setup of test_output_shapes[AutoEncoder] _______________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n____________ ERROR at setup of test_output_shapes[GatedAutoEncoder] ____________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n_____________ ERROR at setup of test_output_shapes[AutoEncoderNew] _____________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n__________ ERROR at setup of test_output_shapes[JumpReluAutoEncoder] ___________\nE   ModuleNotFoundError: No module named 'dream_reader.dictionary_learning.pytest_plugins'\n=========================== short test summary info ============================\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_forward_equals_decode_encode[AutoEncoder]\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_forward_equals_decode_encode[GatedAutoEncoder]\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_forward_equals_decode_encode[JumpReluAutoEncoder]\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_simple_autoencoder\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_simple_gated_autoencoder\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_normalize_decoder\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_scale_biases - ...\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_output_shapes[AutoEncoder]\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_output_shapes[GatedAutoEncoder]\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_output_shapes[AutoEncoderNew]\nERROR dictionary_learning/tests/unit/test_dictionary.py::test_output_shapes[JumpReluAutoEncoder]\n11 errors in 2.15s\n",
+    "stderr": ""
+  },
+  "functional_nnsight": "measured in the agreement cell below",
+  "functional_sae_e2e": "not run (H100 + nnsight 0.8.4 vs upstream RTX 3090 / nnsight 0.3.7 pin)"
+}

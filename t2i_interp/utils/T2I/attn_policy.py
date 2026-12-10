@@ -1,12 +1,9 @@
 from __future__ import annotations
-
 from dataclasses import dataclass
-from typing import Any
-
+from typing import Any, Dict, List, Optional, Sequence, Mapping, Union, Tuple
 import torch as t
 
 Tensor = t.Tensor
-
 
 def to_index(idx, length: int, device: t.device) -> Tensor:
     if idx is None:
@@ -19,19 +16,17 @@ def to_index(idx, length: int, device: t.device) -> Tensor:
         return t.tensor([idx], device=device, dtype=t.long)
     return t.tensor(list(idx), device=device, dtype=t.long)
 
-
 # def pick_heads(heads, module):
 #     # allow heads as dict keyed by module.attr_name
 #     if isinstance(heads, dict):
 #         return heads.get(getattr(module, "attr_name", None), None)
 #     return heads
 
-
 @dataclass
 class AttnScalePolicy:
-    selection: dict[str, Any]
+    selection: Dict[str, Any]
     factor: float
-    n_heads: int | None = None
+    n_heads: Optional[int] = None
 
     def __call__(self, x: Tensor, **kwargs) -> Tensor:
         value = kwargs.get("value", None)
@@ -42,19 +37,18 @@ class AttnScalePolicy:
         assert H is not None
 
         spatial = to_index(self.selection.get("spatial_location", None), S, x.device)
-        heads = self.selection.get("heads", None)
-        heads = to_index(heads, int(H), x.device)
+        heads   = self.selection.get("heads", None)
+        heads   = to_index(heads, int(H), x.device)
 
         hs = x.view(B, S, int(H), -1).clone()  # (B,S,H,d)
         hs[:, spatial[:, None], heads[None, :], :] *= float(self.factor)
         return hs.view(B, S, -1)
 
-
 @dataclass
 class AttnReplaceSelectedPolicy:
-    selection: dict[str, Any]
+    selection: Dict[str, Any]
     # value: Union[Tensor, float, int]   # simplest: full tensor (B,S,D) or scalar
-    n_heads: int | None = None
+    n_heads: Optional[int] = None
 
     def __call__(self, x: Tensor, **kwargs) -> Tensor:
         value = kwargs.get("value", None)
@@ -65,8 +59,8 @@ class AttnReplaceSelectedPolicy:
         assert H is not None
 
         spatial = to_index(self.selection.get("spatial_location", None), S, x.device)
-        heads = self.selection.get("heads", None)
-        heads = to_index(heads, int(H), x.device)
+        heads   = self.selection.get("heads", None)
+        heads   = to_index(heads, int(H), x.device)
 
         out = x.view(B, S, int(H), -1).clone()
 

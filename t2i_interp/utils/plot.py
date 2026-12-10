@@ -1,32 +1,37 @@
-# import open_clip
-from collections.abc import Mapping, Sequence
-from typing import Any
+import numpy as np
+import abc
+import tqdm 
+from PIL import Image, ImageDraw, ImageFont
+#import open_clip
+import pickle 
+import os
 
-import matplotlib.pyplot as plt
+from typing import Any, Mapping, Optional, Sequence, Tuple, Union
 import numpy as np
 import pandas as pd
-from PIL import Image, ImageDraw, ImageFont
+import matplotlib.pyplot as plt
 
-DataLike = pd.DataFrame | Mapping[str, Any]
+
+DataLike = Union[pd.DataFrame, Mapping[str, Any]]
 
 
 def plot_key_wise(
     data: DataLike,
     *,
-    key_col: str | None = None,
-    value_cols: Sequence[str] | None = None,
+    key_col: Optional[str] = None,
+    value_cols: Optional[Sequence[str]] = None,
     preserve_order: bool = True,
     sort_keys: bool = False,
     scale: str = "global",  # "global" or "per_row"
     cmap: str = "Greens",
-    figsize: tuple[float, float] | None = None,
+    figsize: Optional[Tuple[float, float]] = None,
     max_xticks: int = 12,
     show_xticks: bool = True,
     rotate_xticks: int = 90,
     colorbar: bool = True,
-    colorbar_label: str | None = None,
-    suptitle: str | None = None,
-) -> tuple[plt.Figure, Sequence[plt.Axes]]:
+    colorbar_label: Optional[str] = None,
+    suptitle: Optional[str] = None,
+) -> Tuple[plt.Figure, Sequence[plt.Axes]]:
     """
     Draws stripe-like heatmap rows (one row per numeric column) across keys.
 
@@ -45,9 +50,7 @@ def plot_key_wise(
 
     # Determine value columns (numeric)
     if value_cols is None:
-        numeric_cols = (
-            df.drop(columns=[key_col]).select_dtypes(include=[np.number]).columns.tolist()
-        )
+        numeric_cols = df.drop(columns=[key_col]).select_dtypes(include=[np.number]).columns.tolist()
         if not numeric_cols:
             raise ValueError("No numeric columns found to plot.")
         value_cols = numeric_cols
@@ -61,16 +64,17 @@ def plot_key_wise(
         df = df.sort_values(by=key_col, kind="mergesort")  # stable sort
 
     keys = df[key_col].astype(str).tolist()
-    values = df[list(value_cols)].to_numpy(dtype=float).T  # shape: (n_rows, n_cols)
-    n_rows, n_cols = values.shape
+    values = df[list(value_cols)].to_numpy(dtype=float).T  # shape: (R, N)
+    R, N = values.shape
 
     if figsize is None:
-        figsize = (12, max(2.0, 0.55 * n_rows + 1.0))
+        figsize = (12, max(2.0, 0.55 * R + 1.0))
 
     fig, axes = plt.subplots(
-        nrows=n_rows, ncols=1, sharex=True, figsize=figsize, gridspec_kw={"hspace": 0.25}
+        nrows=R, ncols=1, sharex=True, figsize=figsize,
+        gridspec_kw={"hspace": 0.25}
     )
-    if n_rows == 1:
+    if R == 1:
         axes = [axes]
 
     # Handle NaNs nicely
@@ -87,15 +91,15 @@ def plot_key_wise(
     if scale == "global":
         vmin = np.nanmin(values)
         vmax = np.nanmax(values)
-        vmins = [vmin] * n_rows
-        vmaxs = [vmax] * n_rows
+        vmins = [vmin] * R
+        vmaxs = [vmax] * R
     else:
-        vmins = [np.nanmin(values[i]) for i in range(n_rows)]
-        vmaxs = [np.nanmax(values[i]) for i in range(n_rows)]
+        vmins = [np.nanmin(values[i]) for i in range(R)]
+        vmaxs = [np.nanmax(values[i]) for i in range(R)]
 
     im_last = None
-    for i, (ax, col) in enumerate(zip(axes, value_cols, strict=False)):
-        row = values[i : i + 1, :]  # (1, n_cols)
+    for i, (ax, col) in enumerate(zip(axes, value_cols)):
+        row = values[i:i+1, :]  # (1, N)
         im = ax.imshow(
             row,
             aspect="auto",
@@ -115,13 +119,11 @@ def plot_key_wise(
 
     # X ticks (only bottom axis)
     axes[-1].set_xlabel(str(key_col))
-    if show_xticks and n_cols > 0:
-        step = max(1, n_cols // max_xticks)
-        tick_positions = list(range(0, n_cols, step))
+    if show_xticks and N > 0:
+        step = max(1, N // max_xticks)
+        tick_positions = list(range(0, N, step))
         axes[-1].set_xticks(tick_positions)
-        axes[-1].set_xticklabels(
-            [keys[j] for j in tick_positions], rotation=rotate_xticks, ha="right"
-        )
+        axes[-1].set_xticklabels([keys[j] for j in tick_positions], rotation=rotate_xticks, ha="right")
     else:
         axes[-1].set_xticks([])
 
@@ -139,7 +141,7 @@ def plot_key_wise(
 def _to_dataframe(
     data: DataLike,
     *,
-    key_col: str | None,
+    key_col: Optional[str],
     preserve_order: bool,
 ) -> pd.DataFrame:
     if isinstance(data, pd.DataFrame):
@@ -150,7 +152,7 @@ def _to_dataframe(
         raise TypeError("data must be a pandas DataFrame or a dict-like Mapping[str, ...].")
 
     # dict[str, scalar]  OR  dict[str, dict[str, scalar]]
-    keys = list(data.keys()) if preserve_order else sorted(data.keys())
+    keys = list(data.keys()) if preserve_order else sorted(list(data.keys()))
     first_val = next(iter(data.values())) if data else None
 
     if data and isinstance(first_val, Mapping):
@@ -161,7 +163,6 @@ def _to_dataframe(
         df = pd.DataFrame({key_col or "key": keys, "value": [data[k] for k in keys]})
 
     return df
-
 
 # usage (DataFrame (first col is layer string, rest numeric))
 # fig, axes = plot_layer_stripes(df, colorbar_label="Higher CLIP-Score →", suptitle="UNet")
@@ -180,19 +181,18 @@ def _to_dataframe(
 # fig, axes = plot_layer_stripes(d, scale="global")
 # plt.show()
 
-
 def view_images(
     images,
     num_rows=1,
     offset_ratio=0.02,
     bg=255,
     resize_to_first=False,
-    labels=None,  # list[str] same length as #images (before padding)
+    labels=None,                 # list[str] same length as #images (before padding)
     label_color=(0, 0, 0),
     label_bg=(255, 255, 255),
-    label_bg_alpha=180,  # 0..255
+    label_bg_alpha=180,          # 0..255
     label_pad=6,
-    label_pos="top-left",  # "top-left", "top-right", "bottom-left", "bottom-right"
+    label_pos="top-left",        # "top-left", "top-right", "bottom-left", "bottom-right"
     font_size=16,
 ):
     """
@@ -213,9 +213,7 @@ def view_images(
         x = np.asarray(x)
 
         if x.ndim == 4:
-            raise ValueError(
-                "Got a 4D tensor/array inside list; pass the batch directly, not nested."
-            )
+            raise ValueError("Got a 4D tensor/array inside list; pass the batch directly, not nested.")
 
         if x.ndim == 2:
             x = np.stack([x, x, x], axis=-1)
@@ -278,17 +276,15 @@ def view_images(
     else:
         for im in imgs:
             if im.shape[:2] != (h0, w0):
-                raise ValueError(
-                    f"All images must have same size. First is {(h0, w0)}, got {im.shape[:2]}. "
-                    f"Set resize_to_first=True to auto-resize."
-                )
+                raise ValueError(f"All images must have same size. First is {(h0,w0)}, got {im.shape[:2]}. "
+                                 f"Set resize_to_first=True to auto-resize.")
 
     # pad empties to fill grid
     rem = n_orig % num_rows
     num_empty = (num_rows - rem) % num_rows
     empty = np.ones((h0, w0, 3), dtype=np.uint8) * bg
     imgs = imgs + [empty] * num_empty
-    labels_padded = list(labels) if labels is not None else None
+    labels_padded = (list(labels) if labels is not None else None)
     if labels_padded is not None:
         labels_padded += [""] * num_empty
 
@@ -306,7 +302,7 @@ def view_images(
         j = idx % num_cols
         y0 = i * (h0 + offset)
         x0 = j * (w0 + offset)
-        canvas[y0 : y0 + h0, x0 : x0 + w0] = imgs[idx]
+        canvas[y0:y0 + h0, x0:x0 + w0] = imgs[idx]
 
     out = Image.fromarray(canvas).convert("RGBA")
 
@@ -356,51 +352,50 @@ def view_images(
 
     return out.convert("RGB")
 
-
 def plot_image_heatmap(output, sparse_maps, feature):
     """
     Visualizes a feature activation map overlaid on the generated image.
-
+    
     Args:
         output: Pipeline output object containing .images[0]
         sparse_maps: Feature activations tensor (H, W, D) or similar (on CPU/RAM)
         feature: Index of the feature to visualize
     """
-    import matplotlib.pyplot as plt
     import numpy as np
+    import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap
     from PIL import Image
-
+    
     # sparse_maps should be (H, W, D)
     heatmap = sparse_maps[:, :, feature]
-    if hasattr(heatmap, "cpu"):
+    if hasattr(heatmap, 'cpu'):
         heatmap = heatmap.cpu().numpy()
-    elif hasattr(heatmap, "numpy"):
+    elif hasattr(heatmap, 'numpy'):
         heatmap = heatmap.numpy()
-
+        
     image = output.images[0]
-    if image.mode != "RGBA":
+    if image.mode != 'RGBA':
         image = image.convert("RGBA")
-
+    
     jet = plt.cm.jet
     cmap = jet(np.arange(jet.N))
     cmap[:1, -1] = 0
     cmap[1:, -1] = 0.6
     cmap = ListedColormap(cmap)
-
+    
     # Normalize heatmap
     h_min, h_max = np.min(heatmap), np.max(heatmap)
     if h_max - h_min > 1e-6:
         heatmap = (heatmap - h_min) / (h_max - h_min)
     else:
         heatmap = np.zeros_like(heatmap)
-
+    
     heatmap_rgba = cmap(heatmap)
     heatmap_image = Image.fromarray((heatmap_rgba * 255).astype(np.uint8))
-
+    
     # Resize heatmap to match image size (Nearest Neighbor to preserve grid structure)
     heatmap_image = heatmap_image.resize(image.size, resample=Image.NEAREST)
-
+    
     heatmap_with_transparency = Image.alpha_composite(image, heatmap_image)
 
     return heatmap_with_transparency
@@ -445,9 +440,8 @@ def make_steer_grid(
         A PIL Image of the rendered grid.
     """
     import io
-
-    import matplotlib.pyplot as plt
     import numpy as np
+    import matplotlib.pyplot as plt
     from PIL import Image
 
     def _clean_ax(ax):
@@ -460,36 +454,33 @@ def make_steer_grid(
     # Flatten to one row per (pair × apply-prompt)
     rows: list[dict] = []
     for pair in pairs_results:
-        pos = pair.get("pos", "")
-        neg = pair.get("neg", "")
-        apply = pair.get("apply", [""]) or [""]
-        steered = pair.get("steered", []) or []
+        pos      = pair.get("pos", "")
+        neg      = pair.get("neg", "")
+        apply    = pair.get("apply", [""]) or [""]
+        steered  = pair.get("steered",  []) or []
         baseline = pair.get("baseline", []) or []
         for ai, ap in enumerate(apply):
-            rows.append(
-                {
-                    "pos": pos,
-                    "neg": neg,
-                    "apply": ap,
-                    "steered": steered[ai] if ai < len(steered) else None,
-                    "baseline": baseline[ai] if ai < len(baseline) else None,
-                }
-            )
+            rows.append({
+                "pos":      pos,
+                "neg":      neg,
+                "apply":    ap,
+                "steered":  steered[ai]  if ai < len(steered)  else None,
+                "baseline": baseline[ai] if ai < len(baseline) else None,
+            })
 
     has_baseline = any(r["baseline"] is not None for r in rows)
     n_cols = 2 if has_baseline else 1
     n_rows = len(rows)
 
     fig, axes = plt.subplots(
-        n_rows,
-        n_cols,
+        n_rows, n_cols,
         figsize=(n_cols * cell_size, n_rows * cell_size),
         squeeze=False,
         gridspec_kw={"hspace": 0.35, "wspace": 0.05},
     )
 
     for ri, row in enumerate(rows):
-        ax_base = axes[ri][0]
+        ax_base  = axes[ri][0]
         ax_steer = axes[ri][1] if has_baseline else axes[ri][0]
 
         # ── column headers on the first row ─────────────────────────────────
@@ -512,7 +503,7 @@ def make_steer_grid(
             ax_steer.imshow(np.asarray(row["steered"]))
         else:
             ax_steer.set_facecolor("#eeeeee")
-        ax_steer.set_xlabel(f"{row['pos']} → {row['neg']}", fontsize=8, labelpad=6)
+        ax_steer.set_xlabel(f'{row["pos"]} → {row["neg"]}', fontsize=8, labelpad=6)
         _clean_ax(ax_steer)
 
     plt.tight_layout()
@@ -527,33 +518,32 @@ def make_steer_grid(
 def show_grid(images, labels, cols=3):
     """
     Plots a list of images in a grid with corresponding labels.
-
+    
     Args:
         images: List of PIL Images or numpy arrays.
         labels: List of label strings.
         cols: Number of columns in the grid.
     """
     import math
-
     import matplotlib.pyplot as plt
     import numpy as np
-
+    
     rows = math.ceil(len(images) / cols)
     fig, axes = plt.subplots(rows, cols, figsize=(cols * 5, rows * 5))
-
+    
     # Handle single subplot case
     if rows == 1 and cols == 1:
         axes = np.array([axes])
     axes = axes.flatten()
-
-    for i, (img, label) in enumerate(zip(images, labels, strict=False)):
+    
+    for i, (img, label) in enumerate(zip(images, labels)):
         axes[i].imshow(img)
         axes[i].set_title(label, fontsize=10)
-        axes[i].axis("off")
-
+        axes[i].axis('off')
+        
     # Hide empty subplots
     for i in range(len(images), len(axes)):
-        axes[i].axis("off")
-
+        axes[i].axis('off')
+        
     plt.tight_layout()
     plt.show()

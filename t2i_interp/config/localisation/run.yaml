@@ -5,13 +5,16 @@
 
 defaults:
   - /wandb@wandb
+  - /report@report
   - _self_
-  - optional /model: null   # override: t2i-localise model=sdxl_turbo
 
 # Model
 model_key: CompVis/stable-diffusion-v1-4
 device: cuda:0
 dtype: float16
+# Named-module regex YAML for ModelWrapper accessors.
+# Override at launch: accessor_config=modules_to_pick_flux.yaml
+accessor_config: modules_to_pick.yaml
 
 # Target layer (key in model.unet.accessors — underscore-sanitised attn2 output)
 target_layer: down_blocks_1_attentions_0_transformer_blocks_0_attn2_out

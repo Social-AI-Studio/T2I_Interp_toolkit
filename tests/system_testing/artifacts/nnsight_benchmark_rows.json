@@ -1,0 +1,107 @@
+{
+  "rows": [
+    {
+      "rep": 0,
+      "implementation": "NNsight",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 90.5875927824527,
+      "seconds_per_image": 0.23590518953763726,
+      "peak_gpu_memory_gb": 3.101116180419922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 0,
+      "implementation": "NNsight",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 33.99477123655379,
+      "seconds_per_image": 0.23607480025384575,
+      "peak_gpu_memory_gb": 3.097698211669922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "NNsight",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 90.37154585681856,
+      "seconds_per_image": 0.235342567335465,
+      "peak_gpu_memory_gb": 3.101116180419922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 1,
+      "implementation": "NNsight",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 33.94691736809909,
+      "seconds_per_image": 0.23574248172291037,
+      "peak_gpu_memory_gb": 3.097698211669922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "NNsight",
+      "workload": "ablation",
+      "images": 384,
+      "total_time_s": 91.63217694684863,
+      "seconds_per_image": 0.23862546079908498,
+      "peak_gpu_memory_gb": 3.101116180419922,
+      "allocated_at_start_gb": 2.0406293869018555
+    },
+    {
+      "rep": 2,
+      "implementation": "NNsight",
+      "workload": "steering",
+      "images": 144,
+      "total_time_s": 34.30613638088107,
+      "seconds_per_image": 0.23823705820056298,
+      "peak_gpu_memory_gb": 3.097698211669922,
+      "allocated_at_start_gb": 2.0406293869018555
+    }
+  ],
+  "oom": [],
+  "heads": [
+    {
+      "module_path": "unet.down_blocks.0.attentions.0.transformer_blocks.0.attn2",
+      "head_idx": 0,
+      "n_heads": 8
+    },
+    {
+      "module_path": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2",
+      "head_idx": 3,
+      "n_heads": 8
+    },
+    {
+      "module_path": "unet.down_blocks.1.attentions.1.transformer_blocks.0.attn2",
+      "head_idx": 7,
+      "n_heads": 8
+    },
+    {
+      "module_path": "unet.down_blocks.2.attentions.0.transformer_blocks.0.attn2",
+      "head_idx": 1,
+      "n_heads": 8
+    },
+    {
+      "module_path": "unet.down_blocks.2.attentions.1.transformer_blocks.0.attn2",
+      "head_idx": 5,
+      "n_heads": 8
+    },
+    {
+      "module_path": "unet.mid_block.attentions.0.transformer_blocks.0.attn2",
+      "head_idx": 2,
+      "n_heads": 8
+    },
+    {
+      "module_path": "unet.up_blocks.1.attentions.0.transformer_blocks.0.attn2",
+      "head_idx": 4,
+      "n_heads": 8
+    },
+    {
+      "module_path": "unet.up_blocks.1.attentions.1.transformer_blocks.0.attn2",
+      "head_idx": 6,
+      "n_heads": 8
+    }
+  ]
+}

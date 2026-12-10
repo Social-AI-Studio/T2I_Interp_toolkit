@@ -1,0 +1,37 @@
+{
+  "rules": "nonblank noncomment Python via tokenize on extracted scripts; library internals excluded",
+  "sources": {
+    "SHARED_PROTOCOL": "/raid/nirmal/toolkit/dream_reader/tests/system_testing/protocol.py",
+    "SHARED_OPS": "/raid/nirmal/toolkit/dream_reader/tests/system_testing/ops.py",
+    "DREAMREADER_IMPL": "/raid/nirmal/toolkit/dream_reader/tests/system_testing/dreamreader.py",
+    "NNSIGHT_IMPL": "/raid/nirmal/toolkit/dream_reader/tests/system_testing/nnsight_impl.py",
+    "CAA_SETUP": "/raid/nirmal/toolkit/dream_reader/tests/system_testing/caa.py"
+  },
+  "nnsight_python": {
+    "files": {
+      "nnsight_impl.py": 103,
+      "protocol.py": 92,
+      "ops.py": 15
+    },
+    "total": 208
+  },
+  "dreamreader_python": {
+    "files": {
+      "dreamreader.py": 85,
+      "protocol.py": 92,
+      "ops.py": 15
+    },
+    "total": 190
+  },
+  "setup_python": {
+    "files": {
+      "caa.py": 32
+    },
+    "total": 32
+  },
+  "nnsight_impl_only": 103,
+  "dreamreader_impl_only": 85,
+  "nnsight_custom_config_loc": 0,
+  "dreamreader_custom_config_loc": 0,
+  "note": "Both implementations share protocol.py and ops.py. NNsight prep is local to nnsight_impl.py. CAA direction estimation is in caa.py via t2i_interp.linear_steering.CAA."
+}

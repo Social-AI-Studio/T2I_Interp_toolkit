@@ -1,0 +1,37 @@
+{
+  "git_sha": "8dc2a9f3e9dcc6eeaf200e7bcd95301456f3181d",
+  "python": "3.10.12",
+  "executable": "/raid/nirmal/toolkit/dream_reader/.venv/bin/python",
+  "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.35",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "diffusers": "0.37.0",
+  "nnsight": "0.8.4",
+  "nnsight_file": "/raid/nirmal/pip-packages/nnsight/__init__.py",
+  "device": "cpu",
+  "gpu": "cpu",
+  "gpu_count": 4,
+  "gpu_memory": {
+    "0": {
+      "name": "NVIDIA H100 80GB HBM3",
+      "free_gib": 65.05,
+      "total_gib": 79.11
+    },
+    "1": {
+      "name": "NVIDIA H100 80GB HBM3",
+      "free_gib": 66.58,
+      "total_gib": 79.11
+    },
+    "2": {
+      "name": "NVIDIA H100 80GB HBM3",
+      "free_gib": 66.58,
+      "total_gib": 79.11
+    },
+    "3": {
+      "name": "NVIDIA H100 80GB HBM3",
+      "free_gib": 66.58,
+      "total_gib": 79.11
+    }
+  },
+  "scripts_dir": "/raid/nirmal/toolkit/dream_reader/tests/system_testing"
+}

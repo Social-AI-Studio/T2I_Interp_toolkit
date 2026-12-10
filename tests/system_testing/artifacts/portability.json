@@ -1,0 +1,82 @@
+[
+  {
+    "model": "sd14",
+    "configuration": "model_key=CompVis/stable-diffusion-v1-4",
+    "experiment_script_changes": "none (same notebook functions; only MODEL_CONFIGS entry changes)",
+    "model_key": "CompVis/stable-diffusion-v1-4",
+    "ablation": {
+      "completed": true,
+      "n_images": 2,
+      "n_heads": 8,
+      "layer": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2"
+    },
+    "steering": {
+      "completed": true,
+      "n_images": 2,
+      "vec_shape": [
+        1280
+      ],
+      "layer": "unet.down_blocks.2.attentions.1.transformer_blocks.0.attn2"
+    }
+  },
+  {
+    "model": "sd15",
+    "configuration": "model_key=runwayml/stable-diffusion-v1-5",
+    "experiment_script_changes": "none (same notebook functions; only MODEL_CONFIGS entry changes)",
+    "model_key": "runwayml/stable-diffusion-v1-5",
+    "ablation": {
+      "completed": true,
+      "n_images": 2,
+      "n_heads": 8,
+      "layer": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2"
+    },
+    "steering": {
+      "completed": true,
+      "n_images": 2,
+      "vec_shape": [
+        1280
+      ],
+      "layer": "unet.down_blocks.2.attentions.1.transformer_blocks.0.attn2"
+    }
+  },
+  {
+    "model": "sdxl",
+    "configuration": "model_key=stabilityai/stable-diffusion-xl-base-1.0",
+    "experiment_script_changes": "none (same notebook functions; only MODEL_CONFIGS entry changes)",
+    "model_key": "stabilityai/stable-diffusion-xl-base-1.0",
+    "ablation": {
+      "completed": true,
+      "n_images": 2,
+      "n_heads": 10,
+      "layer": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2"
+    },
+    "steering": {
+      "completed": true,
+      "n_images": 2,
+      "vec_shape": [
+        640
+      ],
+      "layer": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2"
+    }
+  },
+  {
+    "model": "sdxl_turbo",
+    "configuration": "model_key=stabilityai/sdxl-turbo",
+    "experiment_script_changes": "none (same notebook functions; only MODEL_CONFIGS entry changes)",
+    "model_key": "stabilityai/sdxl-turbo",
+    "ablation": {
+      "completed": true,
+      "n_images": 2,
+      "n_heads": 10,
+      "layer": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2"
+    },
+    "steering": {
+      "completed": true,
+      "n_images": 2,
+      "vec_shape": [
+        640
+      ],
+      "layer": "unet.down_blocks.1.attentions.0.transformer_blocks.0.attn2"
+    }
+  }
+]

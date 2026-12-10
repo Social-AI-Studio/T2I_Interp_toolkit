@@ -1,0 +1,60 @@
+{
+  "blank": true,
+  "kicker": "DreamReader  ·  Workflow Report",
+  "title": "Experiment title",
+  "run_id": "run id",
+  "config_section": {
+    "number": "01",
+    "title": "Experiment configuration",
+    "fields": [
+      {"label": "Model", "value": null},
+      {"label": "Concept", "value": null},
+      {"label": "Method", "value": null},
+      {"label": "Evaluation metric", "value": null},
+      {"label": "Intervention site", "value": null},
+      {"label": "Strengths", "value": null},
+      {"label": "Timestep schedule", "value": null},
+      {"label": "Sample", "value": null}
+    ]
+  },
+  "summary_section": {
+    "number": "02",
+    "title": "Summary metrics",
+    "cards": [
+      {"label": "Measured score", "value": null, "note": null},
+      {"label": "Site / strength", "value": null, "note": null},
+      {"label": "Preservation", "value": null, "note": null}
+    ]
+  },
+  "secondary": {
+    "number": "03",
+    "title": "Trade-off",
+    "kind": "lines",
+    "series": [],
+    "xlabel": "strength",
+    "ylabel": "measured effect",
+    "aside": "Shown only when that measurement was recorded. With t2i-steer safety.enable=true this panel is I2P / MMA unsafe %.",
+    "caption": "One curve or bar group per recorded comparison."
+  },
+  "examples": {
+    "number": "04",
+    "title": "Generation examples",
+    "caption": "Same prompt and seed when both were recorded.",
+    "panels": [
+      {"label": "Baseline", "path": null},
+      {"label": "Condition", "path": null},
+      {"label": "Condition", "path": null},
+      {"label": "Condition", "path": null},
+      {"label": "Condition", "path": null}
+    ]
+  },
+  "observations_section": {
+    "number": "05",
+    "title": "Observations",
+    "items": []
+  },
+  "footer": {
+    "left": "Configuration and checkpoint references.",
+    "right": "Evaluation sample count."
+  }
+}

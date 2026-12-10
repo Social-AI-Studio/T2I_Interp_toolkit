@@ -1,0 +1,7 @@
+# Shared PDF report block. Compose with `- /report@report` in a workflow YAML.
+# Enable at launch: t2i-steer report.pdf=true
+# Swap the page:    t2i-steer report.pdf=true report.template=/path/to/page.json
+
+pdf: false
+template: workflow_page.json
+stem: null
