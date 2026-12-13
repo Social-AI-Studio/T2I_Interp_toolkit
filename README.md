@@ -31,6 +31,7 @@ If you use this toolkit in your research, please cite our paper:
 - Latent stitching across layers
 - Cross-attention localisation sweeps
 - Hydra-driven config and multirun support
+- Agentic experiment runs (`t2i agent`; see [AGENTS.md](AGENTS.md))
 
 ## Installation
 
@@ -113,6 +114,16 @@ W&B override example:
 ```bash
 t2i-localise wandb.project="attention-ablation" wandb.name="baseline-sweep"
 ```
+
+## Agentic run
+
+Use the experiment service when an agent (or a script) should record a study, hypothesis, dataset, and workflow runs instead of calling Hydra CLIs by hand. Python, MCP, and `t2i agent` all go through `ExperimentService`. Serve it over MCP with:
+
+```bash
+DREAMREADER_AGENT_ROOT=./agent_runs t2i agent
+```
+
+The investigation loop, tool list, and report export are in [AGENTS.md](AGENTS.md).
 
 ## Interactive playground (Streamlit)
 
@@ -252,12 +263,14 @@ t2i-steer model=sdxl_turbo device=mps dtype=bfloat16
 
 ```text
 T2I_Interp_toolkit/
+├── AGENTS.md                  # agent experiment interface
 ├── app/                       # Streamlit playground (no-code GUI)
 │   ├── Home.py                # landing page
 │   ├── pages/                 # one page per workflow + Recipes / Fingerprints / Glossary
 │   └── lib/                   # parsers, runner, recipe payloads
 ├── t2i_interp/
 │   ├── cli.py                 # entry point definitions (t2i-steer etc.)
+│   ├── agent/                 # ExperimentService + MCP
 │   ├── accessors/             # ModuleAccessor / model registry
 │   ├── hooks/                 # capture / alter hooks for activation interventions
 │   ├── config/                # Hydra YAMLs (steer, stitch, sae, localisation, model)
