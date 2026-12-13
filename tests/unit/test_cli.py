@@ -51,3 +51,40 @@ def test_cli_dispatches_steer():
             t2i_main()
             steer_main.assert_called_once()
             assert "steer" not in sys.argv
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("flag", ["--help", "-h", "help"])
+def test_cli_help_stacks_workflow_config_paths(flag, capsys):
+    with patch.object(sys, "argv", ["t2i", flag]):
+        with pytest.raises(SystemExit) as exc:
+            t2i_main()
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "t2i_interp/config/steer/run.yaml" in out
+    assert "t2i_interp/config/localisation/run.yaml" in out
+    assert "t2i_interp/config/sae/run.yaml" in out
+    assert "t2i_interp/config/stitch/run.yaml" in out
+    assert "t2i_interp/config/steer/caa.yaml" in out
+    assert "wandb:" not in out
+    assert out.index("t2i_interp/config/steer/run.yaml") < out.index(
+        "t2i_interp/config/localisation/run.yaml"
+    )
+    assert "$ t2i-steer --help" in out
+    assert "$ t2i-localise --help" in out
+    assert "t2i-steer --config-name=steer/person_case" in out
+    assert "t2i-stitch --config-name=stitch/person_case" in out
+    assert "--cfg job --resolve" not in out
+
+
+@pytest.mark.unit
+def test_t2i_steer_help_points_at_config_path(capsys):
+    from t2i_interp.cli import steer_main
+
+    with patch.object(sys, "argv", ["t2i-steer", "--help"]):
+        with pytest.raises(SystemExit) as exc:
+            steer_main()
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "t2i_interp/config/steer/run.yaml" in out
+    assert "model_key:" not in out
